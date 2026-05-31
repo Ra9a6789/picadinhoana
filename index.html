@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Quiz da Ana 🌸</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@400;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(-45deg, #ffebf0, #ffccd5, #fff0f5, #ffb3c1);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Background Decorative Elements */
+        .bg-decorations {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bg-petal {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0.3;
+            animation: floatPetal 8s linear infinite;
+        }
+
+        @keyframes floatPetal {
+            0% { transform: translateY(110vh) rotate(0deg) translateX(0); opacity: 0; }
+            10% { opacity: 0.4; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-10vh) rotate(360deg) translateX(50px); opacity: 0; }
+        }
+
+        /* Container & Screens */
+        #quiz-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            opacity: 0;
+            transform: scale(0.95) translate3d(0, 20px, 0);
+            pointer-events: none;
+            transition: opacity 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            will-change: transform, opacity;
+        }
+
+        .screen.active {
+            opacity: 1;
+            transform: scale(1) translate3d(0, 0, 0);
+            pointer-events: auto;
+        }
+
+        /* Typography & Visuals */
+        h1.title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3rem;
+            color: #ff4d6d;
+            text-shadow: 3px 3px 0px #fff, 5px 5px 15px rgba(255, 77, 109, 0.3);
+            margin-bottom: 10px;
+            text-align: center;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #c71585;
+            margin-bottom: 40px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 8px 20px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(255, 182, 193, 0.2);
+            border: 2px solid #fff;
+        }
+
+        .question-box {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 3px solid #fff;
+            border-radius: 30px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(255, 77, 109, 0.15);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            color: #4a0e17;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .options-container {
+            width: 90%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 3px solid #ffccd5;
+            border-radius: 20px;
+            padding: 18px 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ff4d6d;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 15px rgba(255, 182, 193, 0.2);
+            position: relative;
+            overflow: hidden;
+            outline: none;
+            will-change: transform, background-color;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            border-color: #ff758f;
+            box-shadow: 0 12px 20px rgba(255, 77, 109, 0.25);
+        }
+
+        .option-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Correct / Incorrect Feedback States */
+        .option-btn.correct {
+            background-color: #c1f2d2 !important;
+            border-color: #2a9d8f !important;
+            color: #155724 !important;
+            animation: popCorrect 0.4s ease forwards;
+        }
+
+        .option-btn.incorrect {
+            background-color: #fecdd3 !important;
+            border-color: #e63946 !important;
+            color: #721c24 !important;
+            animation: shakeIncorrect 0.4s ease forwards;
+        }
+
+        @keyframes popCorrect {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shakeIncorrect {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        /* Action Buttons */
+        .action-btn {
+            background: linear-gradient(135deg, #ff4d6d, #ff758f);
+            border: 3px solid #fff;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.4rem;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 77, 109, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(255, 77, 109, 0.5);
+        }
+
+        /* Score Screen Specifics */
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: white;
+            border: 6px solid #ff758f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Fredoka One', cursive;
+            font-size: 3rem;
+            color: #ff4d6d;
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.2);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .score-percent {
+            animation: countUp 1.5s ease-out forwards;
+        }
+
+        /* Heart Rain Screen */
+        #screen-hearts {
+            background: radial-gradient(circle, #fff0f3 0%, #ffccd5 100%);
+        }
+
+        .glowing-text {
+            font-family: 'Fredoka One', cursive;
+            font-size: 4.5rem;
+            color: #ff4d6d;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255,77,109,0.5), 0 0 20px rgba(255,77,109,0.3), 0 0 30px #fff;
+            z-index: 5;
+            animation: floatText 3s ease-in-out infinite;
+        }
+
+        @keyframes floatText {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.05); }
+        }
+
+        .heart-rain-element {
+            position: absolute;
+            top: -50px;
+            will-change: transform;
+            animation: rain linear forwards;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        @keyframes rain {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Progress Bar Indicators */
+        .progress-dots {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ffccd5;
+            transition: background 0.3s ease;
+        }
+        .dot.active {
+            background: #ff4d6d;
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-decorations" id="bg-decorations"></div>
+
+    <div id="quiz-container">
+        
+        <!-- START SCREEN -->
+        <div id="screen-start" class="screen active">
+            <h1 class="title">Quiz da Ana 🌸</h1>
+            <p class="subtitle">Um quiz super fofo e elegante!</p>
+            <button class="action-btn" onclick="nextScreen('screen-q1')">Começar! 💕</button>
+        </div>
+
+        <!-- QUESTION 1 -->
+        <div id="screen-q1" class="screen">
+            <div class="question-box">
+                <p class="question-text">Qual a comida favorita da Ana? 🍓</p>
+            </div>
+            <div class="options-container">
+                <button class="option-btn" onclick="checkAnswer(this, true, 'screen-q2')">a) Picadinho</button>
+                <button class="option-btn" onclick="checkAnswer(this, true, 'screen-q2')">b) Picadinho</button>
+                <button class="option-btn" onclick="checkAnswer(this, true, 'screen-q2')">c) Picadinho</button>
+            </div>
+            <div class="progress-dots">
+                <div class="dot active"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+
+        <!-- QUESTION 2 -->
+        <div id="screen-q2" class="screen">
+            <div class="question-box">
+                <p class="question-text">O que foi a única coisa que Ana comeu? 🥄</p>
+            </div>
+            <div class="options-container">
+                <button class="option-btn" onclick="checkAnswer(this, true, 'screen-q3')">a) picadinho</button>
+                <button class="option-btn" onclick="checkAnswer(this, true, 'screen-q3')">b) picadinho</button>
+                <button class="option-btn" onclick="checkAnswer(this, true, 'screen-q3')">c) picadinho</button>
+            </div>
+            <div class="progress-dots">
+                <div class="dot active"></div>
+                <div class="dot active"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+
+        <!-- QUESTION 3 -->
+        <div id="screen-q3" class="screen">
+            <div class="question-box">
+                <p class="question-text">Quantos graus Ana tem? 👓</p>
+            </div>
+            <div class="options-container">
+                <button class="option-btn" onclick="checkAnswer(this, false, 'screen-score')">a) cega</button>
+                <button class="option-btn" onclick="checkAnswer(this, false, 'screen-score')">b) cegueta</button>
+                <button class="option-btn" onclick="checkAnswer(this, false, 'screen-score')">c) quase cega</button>
+                <button class="option-btn" onclick="checkAnswer(this, true, 'screen-score')">d) míope 🎯</button>
+            </div>
+            <div class="progress-dots">
+                <div class="dot active"></div>
+                <div class="dot active"></div>
+                <div class="dot active"></div>
+            </div>
+        </div>
+
+        <!-- SCORE SCREEN -->
+        <div id="screen-score" class="screen">
+            <h1 class="title" style="font-size: 2.5rem; margin-bottom: 20px;">Resultado do Quiz! 🎉</h1>
+            <div class="score-circle">
+                <span id="percentage-val">0%</span>
+            </div>
+            <button class="action-btn" style="background: linear-gradient(135deg, #ff758f, #ffb3c1); color: #fff;" onclick="startHeartRainScreen()">Clique aqui! ✨</button>
+        </div>
+
+        <!-- HEART RAIN SCREEN -->
+        <div id="screen-hearts" class="screen">
+            <h1 class="glowing-text">picadinho 🌸🧁</h1>
+        </div>
+
+    </div>
+
+    <script>
+        let score = 0;
+        const totalQuestions = 3;
+
+        // Create elegant background floating petals/roses
+        const decorationsContainer = document.getElementById('bg-decorations');
+        const emojis = ['🌸', '🌹', '✨', '💖', '👑'];
+        for (let i = 0; i < 20; i++) {
+            const petal = document.createElement('div');
+            petal.classList.add('bg-petal');
+            petal.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            petal.style.left = Math.random() * 100 + 'vw';
+            petal.style.top = Math.random() * 100 + 'vh';
+            petal.style.animationDelay = Math.random() * 8 + 's';
+            petal.style.fontSize = Math.random() * 20 + 15 + 'px';
+            decorationsContainer.appendChild(petal);
+        }
+
+        function nextScreen(screenId) {
+            // Deactivate all screens
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            // Activate target screen
+            document.getElementById(screenId).classList.add('active');
+
+            if (screenId === 'screen-score') {
+                animatePercentage();
+            }
+        }
+
+        function checkAnswer(button, isCorrect, nextScreenId) {
+            // Disable sister options temporarily to prevent multiple inputs
+            const container = button.parentElement;
+            const buttons = container.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.style.pointerEvents = 'none');
+
+            if (isCorrect) {
+                score++;
+                button.classList.add('correct');
+            } else {
+                button.classList.add('incorrect');
+                // Highlight the correct answer if there is one explicitly labeled
+                const correctBtn = Array.from(buttons).find(b => b.innerText.includes('míope') || b.innerText.includes('Picadinho') || b.innerText.includes('picadinho'));
+                if (correctBtn) {
+                    setTimeout(() => correctBtn.classList.add('correct'), 150);
+                }
+            }
+
+            // High fluid delay for transition to next question (smooth 120hz style timing)
+            setTimeout(() => {
+                nextScreen(nextScreenId);
+            }, 1200);
+        }
+
+        function animatePercentage() {
+            const finalPercent = Math.round((score / totalQuestions) * 100);
+            const percentEl = document.getElementById('percentage-val');
+            let currentPercent = 0;
+            
+            const duration = 1500; // ms
+            const frameRate = 1000 / 60; 
+            const totalFrames = duration / frameRate;
+            const increment = finalPercent / totalFrames;
+
+            const counter = setInterval(() => {
+                currentPercent += increment;
+                if (currentPercent >= finalPercent) {
+                    currentPercent = finalPercent;
+                    clearInterval(counter);
+                }
+                percentEl.innerText = Math.round(currentPercent) + '%';
+            }, frameRate);
+        }
+
+        // Heart Rain Logic
+        let rainInterval;
+        function startHeartRainScreen() {
+            nextScreen('screen-hearts');
+            
+            const heartEmojis = ['💖', '💝', '💕', '💗', '💓', '🌸', '🌹', '💘', '🐾'];
+            
+            // Fast high density drop generation for 120fps fluid experience
+            rainInterval = setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('heart-rain-element');
+                heart.innerText = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+                
+                heart.style.left = Math.random() * 100 + 'vw';
+                const size = Math.random() * 30 + 20;
+                heart.style.fontSize = size + 'px';
+                
+                // Random dynamic speed
+                const duration = Math.random() * 2 + 2; 
+                heart.style.animationDuration = duration + 's';
+                
+                // Horizontal drift
+                heart.style.setProperty('--drift', (Math.random() * 100 - 50) + 'px');
+
+                document.getElementById('screen-hearts').appendChild(heart);
+
+                // Garbage collection
+                setTimeout(() => {
+                    heart.remove();
+                }, duration * 1000);
+
+            }, 60); // fast dynamic rate
+        }
+    </script>
+</body>
+</html>
